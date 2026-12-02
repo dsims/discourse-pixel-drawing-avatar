@@ -1,10 +1,16 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { A } from "@ember/array";
+import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { htmlSafe } from "@ember/template";
+import DButton from "discourse/components/d-button";
+import DModal from "discourse/components/d-modal";
 import { helperContext } from "discourse-common/lib/helpers";
+import drawPalette from "../app/modifiers/draw-palette";
+import drawPixels from "../app/modifiers/draw-pixels";
 
 function relMouseCoords(event, scale) {
   let canvasX = event.offsetX;
@@ -21,7 +27,8 @@ export default class PixelDrawingModal extends Component {
   @tracked
   maxAvatarSize =
     helperContext()
-      .siteSettings["avatar_sizes"].split("|")
+      .siteSettings["avatar_sizes"]
+      .split("|")
       .map((s) => parseInt(s, 10))
       .sort((a, b) => b - a)[0] / 16;
   scale = 32;
@@ -36,6 +43,22 @@ export default class PixelDrawingModal extends Component {
     return htmlSafe(
       `width:16px;max-width:16px;min-height:16px;background-color: hsl(${this.selectedColor.h},${this.selectedColor.s}%,${this.selectedColor.l}%)`
     );
+  }
+
+  get paintSelected() {
+    return this.selectedButton === "paint";
+  }
+
+  get eraserSelected() {
+    return this.selectedButton === "eraser";
+  }
+
+  get fillSelected() {
+    return this.selectedButton === "fill";
+  }
+
+  get dropperSelected() {
+    return this.selectedButton === "dropper";
   }
 
   @action
@@ -105,10 +128,12 @@ export default class PixelDrawingModal extends Component {
   canvasStopDraw() {
     this.isDrawing = false;
   }
+
   @action
   selectButton(buttonId) {
     this.selectedButton = buttonId;
   }
+
   @action
   clickUndo() {
     if (this.versions.length > 1) {
@@ -133,9 +158,6 @@ export default class PixelDrawingModal extends Component {
     if (coords.x === 2) {
       this.selectedColor = this.drawingState.colorsLightness[coords.y];
     }
-    if (!this.selectedColor) {
-      return;
-    }
   }
 
   @action
@@ -152,4 +174,71 @@ export default class PixelDrawingModal extends Component {
   close() {
     this.args.closeModal();
   }
+
+  <template>
+    <DModal
+      class="pixel-drawing-modal"
+      @hideHeader={{true}}
+      @closeModal={{@closeModal}}
+    >
+      <:body>
+        <div style="display:flex">
+          <div class="drawing-canvas">
+            {{! template-lint-disable no-pointer-down-event-binding }}
+            <canvas
+              {{drawPixels this.scale}}
+              {{on "mousedown" this.canvasClick}}
+              {{on "mouseup" this.canvasStopDraw}}
+              {{on "mouseenter" this.canvasEnter}}
+              {{on "mouseout" this.canvasLeave}}
+              {{on "mousemove" this.canvasMove}}
+            />
+          </div>
+          <div style="padding-left:20px;">
+            <div id="palette">
+              <canvas
+                {{drawPalette this.paletteScale}}
+                {{on "mouseup" this.paletteClick}}
+              />
+            </div>
+          </div>
+        </div>
+      </:body>
+      <:footer>
+        <div width="16" height="16" style={{this.selectedColorStyle}}></div>
+        <DButton
+          @icon="far-pen-to-square"
+          @action={{fn this.selectButton "paint"}}
+          @translatedLabel="Draw"
+          @ariaPressed={{this.paintSelected}}
+        />
+        <DButton
+          @action={{fn this.selectButton "eraser"}}
+          @translatedLabel="Eraser"
+          @ariaPressed={{this.eraserSelected}}
+        />
+        <DButton
+          @action={{fn this.selectButton "fill"}}
+          @translatedLabel="Fill"
+          @ariaPressed={{this.fillSelected}}
+        />
+        <DButton
+          @action={{fn this.selectButton "dropper"}}
+          @translatedLabel="Dropper"
+          @ariaPressed={{this.dropperSelected}}
+        />
+        <DButton @action={{this.clickUndo}} @translatedLabel="Undo" />
+        <DButton @icon="xmark" @action={{@closeModal}} @label="close" />
+        <DButton @action={{this.save}} @label="submit" class="btn-primary" />
+        <canvas
+          style="border:solid 1px;border-radius:10%"
+          {{drawPixels 3}}
+        />
+        <canvas
+          style="display:none"
+          {{drawPixels this.maxAvatarSize setDataURL=true}}
+        />
+      </:footer>
+    </DModal>
+  </template>
 }

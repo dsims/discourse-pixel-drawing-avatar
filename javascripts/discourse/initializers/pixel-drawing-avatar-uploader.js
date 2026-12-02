@@ -9,7 +9,7 @@ export default {
     withPluginApi("0.8", (api) => {
       //to use our AvatarSelectorModal to use our AvatarUploader to use PixelDrawingModal
       api.modifyClass(
-        "route:preferences-account",
+        "route:preferences.account",
         (Superclass) =>
           class extends Superclass {
             @action

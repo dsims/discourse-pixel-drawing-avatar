@@ -1,7 +1,7 @@
 import { tracked } from "@glimmer/tracking";
 import { A } from "@ember/array";
 import { action } from "@ember/object";
-import Service, { inject as service } from "@ember/service";
+import Service, { service } from "@ember/service";
 import { avatarUrl } from "discourse-common/lib/avatar-utils";
 
 const PIXELS_WIDTH = 16;
@@ -149,10 +149,10 @@ export default class DrawingState extends Service {
         const idx = (y * img.width + x) * 4;
         const pIdx =
           ((y / blockSize) * (img.width / blockSize) + x / blockSize) * 4;
-        p.set(pIdx + 0, imageData[idx + 0]);
-        p.set(pIdx + 1, imageData[idx + 1]);
-        p.set(pIdx + 2, imageData[idx + 2]);
-        p.set(pIdx + 3, imageData[idx + 3]);
+        p[pIdx + 0] = imageData[idx + 0];
+        p[pIdx + 1] = imageData[idx + 1];
+        p[pIdx + 2] = imageData[idx + 2];
+        p[pIdx + 3] = imageData[idx + 3];
       }
     }
     this.pixels = p;
@@ -187,10 +187,10 @@ export default class DrawingState extends Service {
     }
     let index = (y * PIXELS_WIDTH + x) * 4;
     let p = [...this.pixels];
-    p.set(index, rgb.r);
-    p.set(index + 1, rgb.g);
-    p.set(index + 2, rgb.b);
-    p.set(index + 3, rgb.a);
+    p[index] = rgb.r;
+    p[index + 1] = rgb.g;
+    p[index + 2] = rgb.b;
+    p[index + 3] = rgb.a;
     this.pixels = p;
   }
 

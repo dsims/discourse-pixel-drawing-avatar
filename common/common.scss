@@ -5,6 +5,12 @@
 
   .d-modal__footer {
     padding-top: 0.5rem;
+
+    .btn[aria-pressed="true"] {
+      background: var(--tertiary);
+      color: var(--secondary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
   }
 
   .drawing-canvas {

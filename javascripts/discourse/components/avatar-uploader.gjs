@@ -5,7 +5,6 @@ import { tracked } from "@glimmer/tracking";
 import Component from "@ember/component";
 import { fn } from "@ember/helper";
 import { action } from "@ember/object";
-import { getOwner } from "@ember/owner";
 //import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import { isBlank } from "@ember/utils";
 import { tagName } from "@ember-decorators/component";
@@ -19,7 +18,7 @@ import PixelDrawingModal from "./pixel-drawing-modal";
 export default class AvatarUploader extends Component {
   @tracked modalIsVisible; // added
 
-  uppyUpload = new UppyUpload(getOwner(this), {
+  uppyUpload = new UppyUpload(this, {
     id: "avatar-uploader",
     type: "avatar",
     validateUploadedFilesOptions: {
@@ -85,7 +84,7 @@ export default class AvatarUploader extends Component {
     <DButton
       @translatedLabel="Draw"
       @icon="far-image"
-      @disabled={{this.uploading}}
+      @disabled={{this.uppyUpload.uploading}}
       @action={{fn (mut this.modalIsVisible) true}}
       @title="user.change_avatar.upload_title"
       class="btn-default avatar-uploader__button"
